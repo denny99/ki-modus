@@ -1,0 +1,32 @@
+# ki-modus configuration: ~/.config/ki-modus/config.toml (install.sh copies this file there once).
+# Every key is optional; a key left out keeps the default from ki_modus.py.
+
+# Where the terminal starts, and what runs in it.
+workdir = "~"
+command = "claude"
+# {workdir} and {command} are filled in. Alacritty: "alacritty --working-directory {workdir} -e {command}"
+terminal = "konsole --workdir {workdir} -e {command}"
+
+# systemd user units stopped in AI mode and started again afterwards (only those that were running).
+# plasma-plasmashell.service is the panels, the desktop and the tray; KWin keeps running, windows stay usable.
+services = [
+  "plasma-plasmashell.service",
+  "plasma-krunner.service",
+  # "app-dev.lizardbyte.app.Sunshine.service",
+]
+
+# Apps closed in AI mode. `match` is the program path (argv[0]) or a part of it. `start` brings the app back
+# afterwards; without it the app stays closed.
+[[apps]]
+name = "Claude Desktop"
+match = "/usr/lib/claude-desktop/claude-desktop"
+start = "gtk-launch com.anthropic.Claude"
+
+[[apps]]
+name = "Google Chrome"
+match = "/opt/google/chrome/chrome"
+
+# [[apps]]
+# name = "1Password"
+# match = "/opt/1Password/1password"
+# start = "/opt/1Password/1password --silent"

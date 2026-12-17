@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=KI-Modus
+Name[en]=AI mode
+Comment=Frees the graphics card for local AI; click again to get the normal desktop back
+Comment[de]=Macht die Grafikkarte für lokale KI frei; nochmal klicken holt den normalen Desktop zurück
+Exec=@BIN@ umschalten
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Utility;
+StartupNotify=false
