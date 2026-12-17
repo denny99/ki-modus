@@ -54,20 +54,24 @@ DEFAULTS = {
 TEXTS = {
     "de": {
         "title": "KI-Modus",
+        "state_on": "Die Grafikkarte gehört der KI",
+        "state_off": "KI-Modus ist aus",
+        "since": "Seit {min} Minuten.",
+        "off_hint": "Der Desktop läuft wie immer. So viel belegen die Programme gerade:",
+        "closed_list": "Geschlossen und danach wieder da: {names}.",
+        "free": "{free} GB frei",
+        "h_load": "Last", "h_clock": "Takt", "h_temp": "Temperatur", "h_power": "Leistung",
+        "d_temps": "GPU-Rand {edge} °C, Grafikspeicher {mem} °C", "d_memclock": "Speichertakt {mhz} MHz",
+        "d_cap": "Leistungsgrenze {w} W", "d_ram": "Arbeitsspeicher {used} von {total} GB",
         "back": "Zurück zur normalen Welt",
+        "turn_on": "KI-Modus einschalten",
         "terminal": "Terminal öffnen",
         "card": "Grafikkarte: {used:.1f} von {total:.1f} GB belegt, {free:.1f} GB frei",
-        "users": "Wer belegt die Karte",
-        "subtitle": "Die Grafikkarte gehört der KI",
-        "card_title": "Grafikspeicher",
-        "free": "{free:.1f} GB frei",
-        "pill_on": "AN",
-        "pill_off": "AUS",
-        "hint": "Zurück auch mit Meta+Strg+K oder `ki-modus aus` im Terminal.",
+        "hint": "Meta+Strg+K oder `ki-modus aus` im Terminal holen den Desktop auch zurück.",
         "close_q": "Zurück zur normalen Welt?",
         "close_info": "Nein lässt den KI-Modus an; `ki-modus` öffnet dieses Fenster wieder.",
         "on": "KI-Modus an",
-        "off": "KI-Modus aus, normale Welt ist zurück",
+        "off": "KI-Modus aus, die normale Welt ist zurück",
         "already": "KI-Modus ist schon an",
         "not_on": "KI-Modus ist nicht an",
         "stopped": "gestoppt",
@@ -75,28 +79,27 @@ TEXTS = {
         "still_running": "läuft noch (nicht beendet)",
         "started": "gestartet",
         "not_started": "konnte nicht gestartet werden",
-        "perf": "Leistung",
         "plan_title": "KI-Modus würde:", "plan_stop": "stoppen", "plan_close": "schließen",
         "plan_back": "kommt danach zurück", "plan_keep": "behalten",
-        "m_gpu_load": "GPU-LAST", "m_gpu_clock": "GPU-TAKT", "m_gpu_temp": "GPU-TEMP", "m_gpu_power": "GPU-LEISTUNG",
-        "m_cpu_load": "CPU-LAST", "m_cpu_clock": "CPU-TAKT", "m_cpu_temp": "CPU-TEMP", "m_ram": "RAM",
-        "m_mem": "Speicher {mhz:.0f} MHz", "m_avg": "Mittel aller Kerne",
-        "closed_list": "Geschlossen, kommt danach zurück: {names}",
         "free_now": "Grafikkarte frei: {free:.1f} GB von {total:.1f} GB",
         "banner": "KI-Modus: zurück zur normalen Welt mit Meta+Strg+K, dem Knopf im Steuerfenster oder `ki-modus aus`.",
     },
     "en": {
         "title": "AI mode",
+        "state_on": "The graphics card belongs to the AI",
+        "state_off": "AI mode is off",
+        "since": "For {min} minutes.",
+        "off_hint": "The desktop runs as usual. This is what the programs hold right now:",
+        "closed_list": "Closed, and back afterwards: {names}.",
+        "free": "{free} GB free",
+        "h_load": "Load", "h_clock": "Clock", "h_temp": "Temperature", "h_power": "Power",
+        "d_temps": "GPU edge {edge} °C, video memory {mem} °C", "d_memclock": "memory clock {mhz} MHz",
+        "d_cap": "power limit {w} W", "d_ram": "RAM {used} of {total} GB",
         "back": "Back to the normal desktop",
+        "turn_on": "Turn AI mode on",
         "terminal": "Open a terminal",
         "card": "Graphics card: {used:.1f} of {total:.1f} GB in use, {free:.1f} GB free",
-        "users": "What holds the card",
-        "subtitle": "The graphics card belongs to the AI",
-        "card_title": "Video memory",
-        "free": "{free:.1f} GB free",
-        "pill_on": "ON",
-        "pill_off": "OFF",
-        "hint": "Also back with Meta+Ctrl+K or `ki-modus aus` in a terminal.",
+        "hint": "Meta+Ctrl+K or `ki-modus aus` in a terminal bring the desktop back too.",
         "close_q": "Back to the normal desktop?",
         "close_info": "No keeps AI mode on; `ki-modus` opens this window again.",
         "on": "AI mode on",
@@ -108,13 +111,8 @@ TEXTS = {
         "still_running": "still running (did not quit)",
         "started": "started",
         "not_started": "could not be started",
-        "perf": "Performance",
         "plan_title": "AI mode would:", "plan_stop": "stop", "plan_close": "close",
         "plan_back": "comes back afterwards", "plan_keep": "keep",
-        "m_gpu_load": "GPU LOAD", "m_gpu_clock": "GPU CLOCK", "m_gpu_temp": "GPU TEMP", "m_gpu_power": "GPU POWER",
-        "m_cpu_load": "CPU LOAD", "m_cpu_clock": "CPU CLOCK", "m_cpu_temp": "CPU TEMP", "m_ram": "MEMORY",
-        "m_mem": "memory {mhz:.0f} MHz", "m_avg": "average of all cores",
-        "closed_list": "Closed, comes back afterwards: {names}",
         "free_now": "Graphics card free: {free:.1f} GB of {total:.1f} GB",
         "banner": "AI mode: back to the normal desktop with Meta+Ctrl+K, the button in the control window or `ki-modus aus`.",
     },
@@ -629,138 +627,204 @@ def close_window() -> None:
     WINDOW_PID.unlink(missing_ok=True)
 
 
-STYLE = """
-QWidget#root { background: #17181d; }
-QLabel { color: #e8e8ee; font-size: 10.5pt; }
-QLabel#title { font-size: 17pt; font-weight: 700; }
-QLabel#subtitle, QLabel#hint, QLabel#muted { color: #8b8d98; }
-QLabel#hint { font-size: 9pt; }
-QLabel#pill { background: #1f3b2c; color: #5fd38d; border-radius: 9px; padding: 2px 10px; font-weight: 700; font-size: 9pt; }
-QLabel#pill[off="true"] { background: #2c2d33; color: #8b8d98; }
-QLabel#big { font-size: 22pt; font-weight: 700; }
-QFrame#card { background: #21232a; border-radius: 14px; }
-QFrame#tile { background: #272a32; border-radius: 10px; }
-QLabel#tileLabel { color: #8b8d98; font-size: 8.5pt; font-weight: 600; }
-QLabel#tileValue { font-size: 14pt; font-weight: 700; }
-QLabel#tileSub { color: #8b8d98; font-size: 8.5pt; }
-QLabel#tileValue[level="warm"] { color: #f2b84b; }
-QLabel#tileValue[level="hot"] { color: #ff6b6b; }
-QProgressBar { background: #2d3039; border: none; border-radius: 6px; height: 12px; }
-QProgressBar::chunk { border-radius: 6px;
-  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7c5cff, stop:1 #3fa7ff); }
-QProgressBar#small { border-radius: 3px; max-height: 6px; min-height: 6px; }
-QProgressBar#small::chunk { border-radius: 3px; background: #5b6170; }
-QPushButton { color: #e8e8ee; background: #2d3039; border: none; border-radius: 10px; padding: 10px 16px;
-  font-size: 10.5pt; }
-QPushButton:hover { background: #383c47; }
-QPushButton#primary { font-weight: 700;
-  background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #7c5cff, stop:1 #3fa7ff); }
-QPushButton#primary:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #8d71ff, stop:1 #5ab4ff); }
+# Platinengrün und Kupfer: the colours of a graphics card's board and traces
+PALETTE = {
+    "board": "#18231f", "panel": "#1f2d28", "line": "#30443c", "text": "#e3ebe4", "muted": "#8fa398",
+    "copper": "#d39a3c", "copper_hi": "#e6ae50", "warm": "#e3b548", "hot": "#f06a5a",
+}
+# who holds the card: the AI's own programs in copper, everything else in cool, quiet tones
+AI_NAMES = {"ComfyUI", "ollama", "D&D Studio"}
+OTHER_COLORS = ["#7f9db3", "#a593c9", "#6fa99a", "#b3a07f", "#8d8f9e", "#c0899b", "#6f8fbf"]
+DISPLAY_FONT = "Fira Sans Condensed"
+
+STYLE = f"""
+QWidget#root {{ background: {PALETTE['board']}; }}
+QLabel {{ color: {PALETTE['text']}; font-size: 10pt; }}
+QLabel#state {{ font-family: '{DISPLAY_FONT}'; font-size: 20pt; font-weight: 600; }}
+QLabel#since, QLabel#muted, QLabel#hint, QLabel#head {{ color: {PALETTE['muted']}; }}
+QLabel#hint {{ font-size: 9pt; }}
+QLabel#head {{ font-size: 9pt; }}
+QLabel#num {{ font-family: '{DISPLAY_FONT}'; font-size: 13pt; font-weight: 500; }}
+QLabel#num[level="warm"] {{ color: {PALETTE['warm']}; }}
+QLabel#num[level="hot"] {{ color: {PALETTE['hot']}; }}
+QLabel#row {{ font-family: '{DISPLAY_FONT}'; font-size: 11pt; font-weight: 600; color: {PALETTE['muted']}; }}
+QLabel#free {{ font-family: '{DISPLAY_FONT}'; font-size: 13pt; font-weight: 600; }}
+QLabel#legend {{ font-size: 9pt; }}
+QFrame#rule {{ background: {PALETTE['line']}; max-height: 1px; min-height: 1px; border: none; }}
+QPushButton {{ color: {PALETTE['text']}; background: transparent; border: 1px solid {PALETTE['line']};
+  border-radius: 6px; padding: 9px 14px; font-size: 10pt; }}
+QPushButton:hover {{ border-color: {PALETTE['muted']}; }}
+QPushButton:focus {{ border-color: {PALETTE['copper_hi']}; }}
+QPushButton#back {{ background: {PALETTE['copper']}; border: none; color: #1a130a; font-weight: 700; }}
+QPushButton#back:hover {{ background: {PALETTE['copper_hi']}; }}
+QPushButton#back:focus {{ border: 2px solid {PALETTE['text']}; }}
 """
 
 
+def num(x: float | None, digits: int = 0, unit: str = "") -> str:
+    """A number in the reader's style (a decimal comma in German), or a dash."""
+    if x is None:
+        return "–"
+    s = f"{x:.{digits}f}"
+    if lang() == "de":
+        s = s.replace(".", ",")
+    return f"{s} {unit}".strip()
+
+
+def owner_colors(users: list[tuple[int, str, int]]) -> dict[str, str]:
+    colors, i = {}, 0
+    for _mib, name, _pid in users:
+        if name in colors:
+            continue
+        if name in AI_NAMES:
+            colors[name] = PALETTE["copper"]
+        else:
+            colors[name] = OTHER_COLORS[i % len(OTHER_COLORS)]
+            i += 1
+    return colors
+
+
 def build_window(cfg: Config, on_back, on_terminal):
-    """The control window's widgets; returns (window, refresh). Qt Widgets draw on the CPU into shared memory
-    (wl_shm on Wayland): gradients, rounded cards and bars cost no VRAM, only OpenGL or Qt Quick would."""
-    from PySide6.QtCore import Qt
-    from PySide6.QtGui import QIcon
-    from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton,
+    """The control window: the state as a sentence, the card's memory as a module of 1-GB cells filled by who holds
+    them, a small table of GPU and CPU readings, and the way back. Qt Widgets and QPainter draw on the CPU into
+    shared memory (wl_shm on Wayland): no VRAM, only OpenGL or Qt Quick would take some."""
+    from PySide6.QtCore import QRectF, Qt
+    from PySide6.QtGui import QColor, QPainter, QPen
+    from PySide6.QtWidgets import (QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
                                    QVBoxLayout, QWidget)
+
+    class Module(QWidget):
+        """16 cells for 16 GB: each filled left to right in the colour of the program that holds it."""
+
+        def __init__(self):
+            super().__init__()
+            self.total_gb, self.parts, self.used_gb = 16.0, [], 0.0
+            self.setMinimumHeight(64)
+            self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+        def set(self, total_gb, used_gb, parts):
+            self.total_gb, self.used_gb, self.parts = total_gb, used_gb, parts
+            self.update()
+
+        def paintEvent(self, _ev):
+            p = QPainter(self)
+            p.setRenderHint(QPainter.RenderHint.Antialiasing)
+            cells = max(1, round(self.total_gb))
+            rows = 2 if cells >= 12 else 1
+            cols = -(-cells // rows)
+            gap, contact = 5.0, 4.0
+            w = (self.width() - gap * (cols - 1)) / cols
+            h = (self.height() - contact - gap * (rows - 1)) / rows
+            # the owners' memory laid end to end, then the rest of the used memory (driver, small users) in grey
+            spans, pos = [], 0.0
+            for gb, color in self.parts:
+                spans.append((pos, pos + gb, QColor(color)))
+                pos += gb
+            if self.used_gb > pos:
+                spans.append((pos, self.used_gb, QColor(PALETTE["line"]).lighter(150)))
+            for i in range(cells):
+                r, c = divmod(i, cols)
+                x, y = c * (w + gap), r * (h + gap)
+                p.setPen(QPen(QColor(PALETTE["line"]), 1.2))
+                p.setBrush(QColor(PALETTE["panel"]))
+                p.drawRoundedRect(QRectF(x, y, w, h).adjusted(0.6, 0.6, -0.6, -0.6), 3, 3)
+                for a, b, color in spans:
+                    lo, hi = max(a, i), min(b, i + 1)
+                    if hi <= lo:
+                        continue
+                    p.setPen(Qt.PenStyle.NoPen)
+                    p.setBrush(color)
+                    p.drawRoundedRect(QRectF(x + (lo - i) * w, y, (hi - lo) * w, h).adjusted(2, 2, -2, -2), 2, 2)
+            # the gold contacts along the bottom edge of the module
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(PALETTE["copper"]).darker(150))
+            y = self.height() - contact + 1
+            n = cols * 3
+            step = self.width() / n
+            for k in range(n):
+                p.drawRect(QRectF(k * step + step * 0.25, y, step * 0.5, contact - 1))
+            p.end()
 
     win = QWidget()
     win.setObjectName("root")
     win.setWindowTitle(t("title"))
     win.setStyleSheet(STYLE)
     lay = QVBoxLayout(win)
-    lay.setContentsMargins(20, 18, 20, 16)
-    lay.setSpacing(14)
+    lay.setContentsMargins(22, 20, 22, 18)
+    lay.setSpacing(10)
 
-    head = QHBoxLayout()
-    icon = QLabel()
-    icon.setPixmap(QIcon.fromTheme("utilities-system-monitor").pixmap(40, 40))
-    titles = QVBoxLayout()
-    titles.setSpacing(0)
-    title = QLabel(t("title"), objectName="title")
-    subtitle = QLabel(t("subtitle"), objectName="subtitle")
-    titles.addWidget(title)
-    titles.addWidget(subtitle)
-    pill = QLabel(objectName="pill")
-    head.addWidget(icon)
-    head.addSpacing(6)
-    head.addLayout(titles, 1)
-    head.addWidget(pill, 0, Qt.AlignmentFlag.AlignTop)
-    lay.addLayout(head)
+    state = QLabel(objectName="state")
+    since = QLabel(objectName="since")
+    since.setWordWrap(True)
+    lay.addWidget(state)
+    lay.addWidget(since)
+    lay.addSpacing(6)
 
-    card = QFrame(objectName="card")
-    cl = QVBoxLayout(card)
-    cl.setContentsMargins(16, 14, 16, 16)
-    cl.setSpacing(8)
-    row = QHBoxLayout()
-    big = QLabel(objectName="big")
-    free_lbl = QLabel(objectName="muted")
-    row.addWidget(big)
-    row.addStretch(1)
-    row.addWidget(free_lbl, 0, Qt.AlignmentFlag.AlignBottom)
-    bar = QProgressBar(textVisible=False, maximum=1000)
-    cl.addWidget(QLabel(t("card_title"), objectName="muted"))
-    cl.addLayout(row)
-    cl.addWidget(bar)
-    lay.addWidget(card)
+    module = Module()
+    lay.addWidget(module)
+    under = QHBoxLayout()
+    legend = QGridLayout()
+    legend.setHorizontalSpacing(8)
+    legend.setVerticalSpacing(2)
+    entries = []
+    for i in range(8):
+        sw, nm, gb = QLabel(objectName="legend"), QLabel(objectName="legend"), QLabel(objectName="legend")
+        gb.setAlignment(Qt.AlignmentFlag.AlignRight)
+        r, c = i % 4, (i // 4) * 4
+        legend.addWidget(sw, r, c)
+        legend.addWidget(nm, r, c + 1)
+        legend.addWidget(gb, r, c + 2)
+        entries.append((sw, nm, gb))
+    legend.setColumnMinimumWidth(3, 22)
+    for col in (1, 5):
+        legend.setColumnStretch(col, 1)
+    for sw, _nm, _gb in entries:
+        sw.setFixedWidth(12)
+    free = QLabel(objectName="free")
+    free.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+    under.addLayout(legend, 1)
+    under.addSpacing(12)
+    under.addWidget(free, 0, Qt.AlignmentFlag.AlignTop)
+    lay.addLayout(under)
 
-    # performance: eight tiles in two rows, GPU on top, CPU and RAM below
-    perf = QFrame(objectName="card")
-    pl = QVBoxLayout(perf)
-    pl.setContentsMargins(16, 14, 16, 16)
-    pl.addWidget(QLabel(t("perf"), objectName="muted"))
-    tiles_grid = QGridLayout()
-    tiles_grid.setSpacing(8)
-    pl.addLayout(tiles_grid)
-    tiles = {}
-    for i, key in enumerate(["gpu_load", "gpu_clock", "gpu_temp", "gpu_power",
-                             "cpu_load", "cpu_clock", "cpu_temp", "ram"]):
-        tile = QFrame(objectName="tile")
-        tl = QVBoxLayout(tile)
-        tl.setContentsMargins(10, 8, 10, 8)
-        tl.setSpacing(1)
-        label, value, sub = (QLabel(t(f"m_{key}"), objectName="tileLabel"), QLabel("–", objectName="tileValue"),
-                             QLabel(objectName="tileSub"))
-        mini = QProgressBar(textVisible=False, maximum=1000, objectName="small")
-        for w in (label, value, sub, mini):
-            tl.addWidget(w)
-        tiles_grid.addWidget(tile, i // 4, i % 4)
-        tiles[key] = (value, sub, mini)
-    lay.addWidget(perf)
+    rule = QFrame(objectName="rule")
+    lay.addSpacing(4)
+    lay.addWidget(rule)
 
-    users_card = QFrame(objectName="card")
-    ul = QVBoxLayout(users_card)
-    ul.setContentsMargins(16, 14, 16, 14)
-    ul.addWidget(QLabel(t("users"), objectName="muted"))
-    grid = QGridLayout()
-    grid.setHorizontalSpacing(12)
-    grid.setVerticalSpacing(6)
-    grid.setColumnStretch(1, 1)
-    ul.addLayout(grid)
-    lay.addWidget(users_card)
-    rows = []
-    for i in range(7):
-        name, sb, size = QLabel(), QProgressBar(textVisible=False, maximum=1000, objectName="small"), QLabel(objectName="muted")
-        size.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        grid.addWidget(name, i, 0)
-        grid.addWidget(sb, i, 1)
-        grid.addWidget(size, i, 2)
-        rows.append((name, sb, size))
+    table = QGridLayout()
+    table.setHorizontalSpacing(18)
+    table.setVerticalSpacing(4)
+    heads = ["", t("h_load"), t("h_clock"), t("h_temp"), t("h_power")]
+    for c, h in enumerate(heads):
+        lbl = QLabel(h, objectName="head")
+        lbl.setAlignment(Qt.AlignmentFlag.AlignRight if c else Qt.AlignmentFlag.AlignLeft)
+        table.addWidget(lbl, 0, c)
+    cells = {}
+    for r, row in enumerate(["gpu", "cpu"], start=1):
+        table.addWidget(QLabel(row.upper(), objectName="row"), r, 0)
+        for c, col in enumerate(["load", "clock", "temp", "power"], start=1):
+            v = QLabel("–", objectName="num")
+            v.setAlignment(Qt.AlignmentFlag.AlignRight)
+            table.addWidget(v, r, c)
+            cells[(row, col)] = v
+    table.setColumnStretch(0, 1)
+    lay.addLayout(table)
+    detail = QLabel(objectName="hint")
+    detail.setWordWrap(True)
+    lay.addWidget(detail)
+
+    rule2 = QFrame(objectName="rule")
+    lay.addSpacing(4)
+    lay.addWidget(rule2)
 
     buttons = QHBoxLayout()
+    back = QPushButton(t("back"), objectName="back")
     term = QPushButton(t("terminal"))
-    back = QPushButton(t("back"), objectName="primary")
-    back.setCursor(Qt.CursorShape.PointingHandCursor)
-    term.setCursor(Qt.CursorShape.PointingHandCursor)
-    buttons.addWidget(term)
+    for b in (back, term):
+        b.setCursor(Qt.CursorShape.PointingHandCursor)
     buttons.addWidget(back, 1)
+    buttons.addWidget(term)
     lay.addLayout(buttons)
-    closed_lbl = QLabel(objectName="hint")
-    closed_lbl.setWordWrap(True)
-    lay.addWidget(closed_lbl)
     hint = QLabel(t("hint"), objectName="hint")
     hint.setWordWrap(True)
     lay.addWidget(hint)
@@ -768,76 +832,76 @@ def build_window(cfg: Config, on_back, on_terminal):
     back.clicked.connect(on_back)
     term.clicked.connect(on_terminal)
 
+    def setnum(key, text, level=""):
+        v = cells[key]
+        v.setText(text)
+        v.setProperty("level", level)
+        v.style().unpolish(v)
+        v.style().polish(v)
+
+    def heat(c, warm, hotc):
+        return "hot" if c is not None and c >= hotc else "warm" if c is not None and c >= warm else ""
+
     def refresh() -> None:
-        on = is_on()
-        pill.setText(t("pill_on") if on else t("pill_off"))
-        pill.setProperty("off", not on)
-        pill.style().unpolish(pill)
-        pill.style().polish(pill)
+        st = read_state()
+        state.setText(t("state_on") if st else t("state_off"))
+        parts_txt = []
+        if st:
+            mins = int((time.time() - st.get("since", time.time())) // 60)
+            parts_txt.append(t("since", min=mins))
+            names = [a["name"] for a in st.get("apps", [])] + [r["name"] for r in st.get("reopen", [])]
+            if names:
+                parts_txt.append(t("closed_list", names=", ".join(dict.fromkeys(names))))
+        else:
+            parts_txt.append(t("off_hint"))
+        since.setText(" ".join(parts_txt))
+
         mem = card_memory()
+        users = [u for u in vram_users() if u[0] >= 20]
+        colors = owner_colors(users)
         if mem:
             used, total = mem
-            big.setText(f"{used:.1f} / {total:.0f} GB")
-            free_lbl.setText(t("free", free=total - used))
-            bar.setValue(int(used / total * 1000))
-        users = [u for u in vram_users() if u[0] >= 20][: len(rows)]
-        top = max((u[0] for u in users), default=1)
-        for i, (name, sb, size) in enumerate(rows):
+            module.set(total, used, [(mib / 1024, colors[name]) for mib, name, _ in users])
+            free.setText(t("free", free=num(total - used, 1)))
+        for i, (sw, nm, gb) in enumerate(entries):
             shown = i < len(users)
-            for w in (name, sb, size):
-                w.setVisible(shown)
+            for w_ in (sw, nm, gb):
+                w_.setVisible(shown)
             if shown:
-                mib, label, _ = users[i]
-                name.setText(label)
-                sb.setValue(int(mib / top * 1000))
-                size.setText(f"{mib / 1024:.2f} GB")
+                mib, name, _ = users[i]
+                sw.setText("■")
+                sw.setStyleSheet(f"color: {colors[name]};")
+                nm.setText(name)
+                gb.setText(num(mib / 1024, 1))
+        back.setText(t("back") if st else t("turn_on"))
 
         m = metrics()
         temps = m.get("gpu_temps") or {}
-        hot = temps.get("junction") or temps.get("edge")
-
-        def put(key, value, sub, frac, level=""):
-            v, s, b = tiles[key]
-            v.setText(value)
-            s.setText(sub)
-            b.setValue(int(max(0.0, min(1.0, frac)) * 1000))
-            v.setProperty("level", level)
-            v.style().unpolish(v)
-            v.style().polish(v)
-
-        def heat(c, warm, hotc):
-            return "hot" if c is not None and c >= hotc else "warm" if c is not None and c >= warm else ""
-
-        dash = "–"
-        g = m.get("gpu_load")
-        put("gpu_load", f"{g:.0f} %" if g is not None else dash, "", (g or 0) / 100)
-        gc, mc = m.get("gpu_clock"), m.get("mem_clock")
-        put("gpu_clock", f"{gc:.0f} MHz" if gc else dash, t("m_mem", mhz=mc) if mc else "", (gc or 0) / GPU_MAX_MHZ)
-        put("gpu_temp", f"{hot:.0f} °C" if hot is not None else dash,
-            " · ".join(f"{k} {v:.0f}" for k, v in temps.items() if k != "junction"), (hot or 0) / 110,
-            heat(hot, 85, 100))
-        pw, cap = m.get("gpu_power"), m.get("gpu_power_cap")
-        fan = m.get("gpu_fan")
-        put("gpu_power", f"{pw:.0f} W" if pw is not None else dash,
-            " · ".join(x for x in (f"/ {cap:.0f} W" if cap else "", f"{fan:.0f} rpm" if fan else "") if x),
-            (pw or 0) / (cap or 1))
-        c = m.get("cpu_load")
-        put("cpu_load", f"{c:.0f} %" if c is not None else dash, "", (c or 0) / 100)
+        jt = temps.get("junction") or temps.get("edge")
+        setnum(("gpu", "load"), num(m.get("gpu_load"), 0, "%"))
+        setnum(("gpu", "clock"), num(m.get("gpu_clock"), 0, "MHz"))
+        setnum(("gpu", "temp"), num(jt, 0, "°C"), heat(jt, 85, 100))
+        setnum(("gpu", "power"), num(m.get("gpu_power"), 0, "W"))
+        setnum(("cpu", "load"), num(m.get("cpu_load"), 0, "%"))
         cc = m.get("cpu_clock")
-        put("cpu_clock", f"{cc / 1000:.2f} GHz" if cc else dash, t("m_avg"), (cc or 0) / CPU_MAX_MHZ)
+        setnum(("cpu", "clock"), num(cc / 1000 if cc else None, 2, "GHz"))
         ct = m.get("cpu_temp")
-        put("cpu_temp", f"{ct:.0f} °C" if ct is not None else dash, "", (ct or 0) / 100, heat(ct, 80, 90))
-        ru, rt = m.get("ram_used"), m.get("ram_total")
-        put("ram", f"{ru:.1f} GB" if ru is not None else dash, f"/ {rt:.0f} GB" if rt else "", (ru or 0) / (rt or 1))
-
-        state = read_state() or {}
-        names = [a["name"] for a in state.get("apps", [])] + [r["name"] for r in state.get("reopen", [])]
-        closed_lbl.setVisible(bool(names))
-        closed_lbl.setText(t("closed_list", names=", ".join(dict.fromkeys(names))))
+        setnum(("cpu", "temp"), num(ct, 0, "°C"), heat(ct, 80, 90))
+        setnum(("cpu", "power"), "")
+        bits = []
+        if temps.get("edge") is not None and temps.get("mem") is not None:
+            bits.append(t("d_temps", edge=num(temps["edge"]), mem=num(temps["mem"])))
+        if m.get("mem_clock"):
+            bits.append(t("d_memclock", mhz=num(m["mem_clock"])))
+        if m.get("gpu_power_cap"):
+            bits.append(t("d_cap", w=num(m["gpu_power_cap"])))
+        if m.get("ram_used") is not None:
+            bits.append(t("d_ram", used=num(m["ram_used"], 1), total=num(m["ram_total"])))
+        detail.setText(", ".join(bits) + "." if bits else "")
 
     cpu_load()  # primes the CPU counters, the first refresh then has a load
     time.sleep(0.2)
-    win.setMinimumWidth(560)
+    win.setMinimumWidth(520)
     return win, refresh
 
 
@@ -856,6 +920,11 @@ def run_window(cfg: Config, preview: str | None = None) -> int:
     leaving = {"done": False}
 
     def go_back() -> None:
+        if not is_on():
+            # the window opened while the mode is off: its button turns the mode on (in its own process, which
+            # opens the terminal; this window stays and shows the new state)
+            detach([sys.executable, str(Path(__file__).resolve()), "an", "--kein-fenster"])
+            return
         leaving["done"] = True
         WINDOW_PID.unlink(missing_ok=True)
         turn_off(cfg)
