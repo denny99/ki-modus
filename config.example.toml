@@ -21,6 +21,11 @@ close_all_gpu = true
 keep = ["KWin", "Xwayland", "Konsole", "konsole", "alacritty", "D&D Studio", "ComfyUI", "ollama", "Steam"]
 no_reopen = ["zenity", "kdialog"]
 
+# Commands run when AI mode turns on and off. D&D Studio, for example, draws its window without the graphics card
+# when started with --ui-gpu=off (a running Studio switches and restarts itself):
+# on_enter = ["~/Applications/dnd-studio-linux-x86_64.AppImage --ui-gpu=off"]
+# on_leave = ["~/Applications/dnd-studio-linux-x86_64.AppImage --ui-gpu=on"]
+
 # Apps closed in AI mode. `match` is the program path (argv[0]) or a part of it. `start` brings the app back
 # afterwards; without it the app stays closed.
 [[apps]]

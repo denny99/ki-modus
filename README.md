@@ -56,6 +56,8 @@ git clone https://github.com/denny99/ki-modus && cd ki-modus && ./install.sh
   (names as `ki-modus status` shows them, or program names; default: KWin, Xwayland, Konsole, Alacritty, D&D Studio,
   ComfyUI, Ollama, Steam). Each is remembered with its command line and working folder (an AppImage by its file, a
   Flatpak by its id) and started again afterwards, except the programs in `no_reopen` (dialogs such as zenity).
+- `on_enter`, `on_leave`: commands run when AI mode turns on and off, e.g. an app's own switch to draw without the
+  graphics card (D&D Studio: `--ui-gpu=off` / `--ui-gpu=on`).
 - `[[apps]]`: apps closed in AI mode by name, with a `start` command to bring them back (e.g. through their desktop
   file). Programs get SIGTERM, the way a logout closes them; one that does not quit within `close_timeout` seconds is
   left running and reported.

@@ -49,6 +49,9 @@ DEFAULTS = {
     "keep": ["KWin", "Xwayland", "Konsole", "konsole", "alacritty", "D&D Studio", "ComfyUI", "ollama", "Steam"],
     # closed, but not reopened afterwards (dialogs and the like)
     "no_reopen": ["zenity", "kdialog"],
+    # commands run when the mode turns on and off (e.g. an app's own switch for drawing without the graphics card)
+    "on_enter": [],
+    "on_leave": [],
 }
 
 TEXTS = {
@@ -148,6 +151,8 @@ class Config:
     close_all_gpu: bool = True
     keep: list[str] = field(default_factory=list)
     no_reopen: list[str] = field(default_factory=list)
+    on_enter: list[str] = field(default_factory=list)
+    on_leave: list[str] = field(default_factory=list)
 
 
 def load_config(path: Path = CONFIG) -> Config:
@@ -159,7 +164,8 @@ def load_config(path: Path = CONFIG) -> Config:
     return Config(workdir=str(Path(data["workdir"]).expanduser()), terminal=data["terminal"], command=data["command"],
                   services=list(data["services"]), apps=apps, close_timeout=float(data["close_timeout"]),
                   close_all_gpu=bool(data["close_all_gpu"]), keep=list(data["keep"]),
-                  no_reopen=list(data["no_reopen"]))
+                  no_reopen=list(data["no_reopen"]), on_enter=list(data["on_enter"]),
+                  on_leave=list(data["on_leave"]))
 
 
 # ---------------------------------------------------------------- processes
@@ -542,6 +548,8 @@ def turn_on(cfg: Config, window: bool = True) -> int:
             if pid not in left and name.lower() not in no_reopen and prog_name(spec["argv"]).lower() not in no_reopen:
                 state["reopen"].append({"name": name, **spec})
     STATE.write_text(json.dumps(state))
+    for cmd in cfg.on_enter:
+        run_hook(cmd)
     detach(terminal_cmd(cfg), cwd=cfg.workdir)
     if window:
         open_window()
@@ -583,10 +591,21 @@ def turn_off(cfg: Config) -> int:
         except OSError:
             say(f"  {item['name']}: {t('not_started')}")
     STATE.unlink(missing_ok=True)
+    for cmd in cfg.on_leave:
+        run_hook(cmd)
     close_window()
     say(t("off"))
     notify(t("off"))
     return 0
+
+
+def run_hook(cmd: str) -> None:
+    """An on_enter / on_leave command, detached; ~ and $VARS are expanded."""
+    try:
+        detach([os.path.expandvars(os.path.expanduser(a)) for a in shlex.split(cmd)])
+        say(f"  {cmd}: {t('started')}")
+    except OSError:
+        say(f"  {cmd}: {t('not_started')}")
 
 
 def in_stopped_service(cfg: Config) -> bool:
