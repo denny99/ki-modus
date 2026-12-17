@@ -21,6 +21,12 @@ fi
 
 [ -f "$CONF" ] || install -Dm644 config.example.toml "$CONF"
 
+ICONS="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor"
+for s in 512 256 128 64 48; do
+  install -Dm644 "icons/ki-modus-$s.png" "$ICONS/${s}x${s}/apps/ki-modus.png"
+done
+gtk-update-icon-cache -q -f -t "$ICONS" 2>/dev/null || true
+
 # KDE global shortcut for the app's launch action; KWin reads it at the next login
 if command -v kwriteconfig6 >/dev/null; then
   kwriteconfig6 --file kglobalshortcutsrc --group services --group ki-modus.desktop --key _launch "$KEY"

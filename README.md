@@ -73,4 +73,4 @@ python3 -m unittest discover -s tests
 
 ## License
 
-MIT
+MIT. The icon was painted with a local image model for this project and is under the same licence.

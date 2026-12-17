@@ -500,7 +500,7 @@ def say(msg: str) -> None:
 
 
 def notify(msg: str) -> None:
-    subprocess.run(["notify-send", "-a", t("title"), "-i", "utilities-system-monitor", t("title"), msg],
+    subprocess.run(["notify-send", "-a", t("title"), "-i", "ki-modus", t("title"), msg],
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
@@ -916,7 +916,7 @@ def run_window(cfg: Config, preview: str | None = None) -> int:
     app = QApplication(sys.argv)
     app.setApplicationName(APP_ID)
     app.setDesktopFileName(APP_ID)
-    app.setWindowIcon(QIcon.fromTheme("utilities-system-monitor"))
+    app.setWindowIcon(QIcon.fromTheme("ki-modus", QIcon.fromTheme("utilities-system-monitor")))
     leaving = {"done": False}
 
     def go_back() -> None:
