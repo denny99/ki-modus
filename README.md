@@ -1,8 +1,10 @@
 # ki-modus
 
 **AI mode for a KDE Plasma desktop on Linux.** One click frees the graphics card for local AI (ComfyUI, Ollama, image
-and video models): it stops the Plasma shell, closes the apps you list and opens a terminal with your command (Claude
-Code by default) plus a small control window. One more click, or Meta+Ctrl+K, brings the normal desktop back.
+and video models): it stops the Plasma shell, closes every program that holds memory on the graphics card except the
+ones you keep, and opens a terminal with your command (Claude Code by default) plus a small control window with the
+card's memory, GPU and CPU load, clocks, temperatures and power. One more click, or Meta+Ctrl+K, brings the normal
+desktop back, and every program it closed opens again.
 
 ![The control window](fenster-vorschau.png)
 
@@ -24,6 +26,7 @@ list go away, and come back afterwards.
 | Meta+Ctrl+K | toggles AI mode (after the next login) |
 | `ki-modus an` / `ki-modus aus` | on / off (`on` / `off` work too) |
 | `ki-modus status` | on or off, and what holds the card |
+| `ki-modus plan` | what `an` would stop and close, without doing it |
 | the control window's button | back to the normal desktop |
 
 Closing the control window asks whether to leave AI mode; `ki-modus` opens it again. Logging out always ends AI mode,
@@ -49,9 +52,16 @@ git clone https://github.com/denny99/ki-modus && cd ki-modus && ./install.sh
 - `workdir`, `command`, `terminal`: where the terminal opens and what runs in it.
 - `services`: systemd user units stopped in AI mode and started again afterwards (only those that were running).
   Default: `plasma-plasmashell.service` and `plasma-krunner.service`.
-- `[[apps]]`: apps closed in AI mode. `match` is the program path (argv[0]) or a part of it; `start` brings the app
-  back afterwards. Apps get SIGTERM, the way a logout closes them; one that does not quit within `close_timeout`
-  seconds is left running and reported.
+- `close_all_gpu` (default on): close every program of yours that holds memory on the graphics card, except `keep`
+  (names as `ki-modus status` shows them, or program names; default: KWin, Xwayland, Konsole, Alacritty, D&D Studio,
+  ComfyUI, Ollama, Steam). Each is remembered with its command line and working folder (an AppImage by its file, a
+  Flatpak by its id) and started again afterwards, except the programs in `no_reopen` (dialogs such as zenity).
+- `[[apps]]`: apps closed in AI mode by name, with a `start` command to bring them back (e.g. through their desktop
+  file). Programs get SIGTERM, the way a logout closes them; one that does not quit within `close_timeout` seconds is
+  left running and reported.
+
+Started from the desktop icon, ki-modus may run inside the Plasma shell's own unit; it then moves into a scope of its
+own first (`systemd-run --user --scope`), so stopping the shell does not stop it half way.
 
 See [`config.example.toml`](config.example.toml).
 

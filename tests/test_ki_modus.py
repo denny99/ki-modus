@@ -57,6 +57,48 @@ class VramUsers(unittest.TestCase):
             self.assertEqual(users, [(2048, "python3 main.py", 10), (1024, "Plasma", 20)])
 
 
+CARD = "drm-pdev:\t0000:03:00.0\ndrm-client-id:\t{cid}\ndrm-total-vram:\t{kib} KiB\n"
+
+
+class CloseEverything(unittest.TestCase):
+    def test_closes_all_gpu_users_but_keep_and_self_topmost_process_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = fake_proc(Path(tmp), {
+                10: (1, ["/opt/google/chrome/chrome"]),
+                11: (10, ["/opt/google/chrome/chrome --type=gpu-process --foo"]),
+                20: (1, ["/usr/bin/kwin_wayland"]),
+                30: (1, ["/usr/bin/python3", "/srv/main.py"]),  # ComfyUI by its working folder below
+                40: (1, ["/usr/bin/konsole"]),
+                41: (40, ["/usr/bin/zsh"]),
+                42: (41, ["/usr/bin/python3", "ki_modus.py"]),  # this process: its terminal is skipped
+                50: (1, ["/tmp/.mount_abc/usr/bin/messenger"]),
+            }, {11: [CARD.format(cid=1, kib=204800)], 20: [CARD.format(cid=2, kib=102400)],
+                30: [CARD.format(cid=3, kib=2048000)], 40: [CARD.format(cid=4, kib=51200)],
+                50: [CARD.format(cid=5, kib=409600)]})
+            (proc / "30" / "cwd").symlink_to(tmp)  # not ComfyUI's folder: renamed below
+            comfy = Path(tmp) / "ComfyUI"
+            comfy.mkdir()
+            (proc / "30" / "cwd").unlink()
+            (proc / "30" / "cwd").symlink_to(comfy)
+            cfg = km.load_config(Path(tmp) / "none.toml")
+            roots = km.gpu_roots(cfg, proc=proc, me=42, pdev="0000:03:00.0")
+            self.assertEqual(roots, [(10, "Chrome"), (50, "messenger")])
+
+    def test_reopen_an_appimage_by_its_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = fake_proc(Path(tmp), {50: (1, ["/tmp/.mount_abc/usr/bin/messenger", "--hidden"])})
+            (proc / "50" / "environ").write_bytes(b"HOME=/h\0APPIMAGE=/apps/Messenger.AppImage\0")
+            (proc / "50" / "cwd").symlink_to(tmp)
+            spec = km.reopen_spec(50, proc=proc)
+            self.assertEqual(spec, {"argv": ["/apps/Messenger.AppImage", "--hidden"], "cwd": tmp})
+
+    def test_reopen_a_flatpak_by_its_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = fake_proc(Path(tmp), {60: (1, ["/app/bin/discord"])})
+            (proc / "60" / "environ").write_bytes(b"FLATPAK_ID=com.discordapp.Discord\0")
+            self.assertEqual(km.reopen_spec(60, proc=proc)["argv"], ["flatpak", "run", "com.discordapp.Discord"])
+
+
 class Config(unittest.TestCase):
     def test_defaults_and_override(self):
         with tempfile.TemporaryDirectory() as tmp:

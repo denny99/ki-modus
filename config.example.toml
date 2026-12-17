@@ -15,6 +15,12 @@ services = [
   # "app-dev.lizardbyte.app.Sunshine.service",
 ]
 
+# Close every program of yours that holds memory on the graphics card, except `keep`; each is reopened afterwards
+# with its command line, except those in `no_reopen`. `ki-modus plan` shows what would be closed.
+close_all_gpu = true
+keep = ["KWin", "Xwayland", "Konsole", "konsole", "alacritty", "D&D Studio", "ComfyUI", "ollama", "Steam"]
+no_reopen = ["zenity", "kdialog"]
+
 # Apps closed in AI mode. `match` is the program path (argv[0]) or a part of it. `start` brings the app back
 # afterwards; without it the app stays closed.
 [[apps]]
